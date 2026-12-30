@@ -2,9 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d4449">
 <title>Rumblepip</title>
+<meta name="description" content="A friendly tabletop scrap with tipping dice. Tip your dice across the board, knock rivals off and bring 7 pips home. Play the computer or a friend. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rumblepip">
+<meta property="og:description" content="A friendly tabletop scrap with tipping dice. Tip your dice across the board, knock rivals off and bring 7 pips home. Play the computer or a friend. Free, no sign-up.">
+<meta property="og:url" content="https://dpcrawford.github.io/rumblepip/">
+<meta property="og:image" content="https://dpcrawford.github.io/rumblepip/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rumblepip being played">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+// zoomed: two fingers can move the page on the play area once it is zoomed in. The last part makes this installable from a website.
+(() => {
+  const v = window.visualViewport, root = document.documentElement
+  v?.addEventListener('resize', () => root.classList.toggle('zoomed', v.scale > 1.01))
+  // a box that opens on its main button still shows its top first
+  addEventListener('focusin', e => { const box = e.target.autofocus && e.target.closest('dialog'); if (box && !box.contains(e.relatedTarget)) requestAnimationFrame(() => { box.scrollTop = 0 }) })
+  if (!/^https?:/.test(location.protocol)) return
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-192.png']]) document.head.append(Object.assign(document.createElement('link'), { rel, href }))
+  if (isSecureContext) navigator.serviceWorker?.register('sw.js').catch(() => {})
+})()
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2.5' y='2.500' width='27' height='27' rx='7' fill='%23c9321f'/%3E%3Cg fill='%23fff3da'%3E%3Ccircle cx='10' cy='10' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <!--
 Rumblepip: tip your dice, knock theirs off, bring seven pips home. One file, works offline.
@@ -39,7 +61,7 @@ SOFTWARE.
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{background:#2a1a12}
 [hidden]{display:none!important}
-#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;opacity:0;transition:opacity .5s}.ready #view{opacity:1}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pinch-zoom;outline:none;opacity:0;transition:opacity .5s}.ready #view{opacity:1}
 #view:focus-visible{box-shadow:inset 0 0 0 3px var(--card)}
 button{font:inherit;font-weight:650;color:inherit;background:none;border:0;border-radius:12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.4;cursor:default}
@@ -114,7 +136,10 @@ body.calm #bay::before,body.calm #bay .sky,body.calm #bay .shore{transition:none
 #bay,#bay h2,#bay small,#bay span{-webkit-user-select:none;user-select:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-@keyframes pop{40%{transform:scale(1.35)}}</style>
+@keyframes pop{40%{transform:scale(1.35)}}
+html{touch-action:manipulation}
+.zoomed #bay canvas{touch-action:pinch-zoom}
+</style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="A board with six dice for each player. Keys 1 to 6 or the arrow keys choose a die, arrow keys say how far it rolls, Enter rolls it."></canvas>
@@ -149,7 +174,7 @@ body.calm #bay::before,body.calm #bay .sky,body.calm #bay .shore{transition:none
     <div id="names" data-for="pass"></div>
     <fieldset class="tabs"><legend>Board</legend><label><input type="radio" name="size" value="8" checked><span>Chessboard<small>Each throws their own</small></span></label><label><input type="radio" name="size" value="6"><span>Paper grid<small>Quicker, one throw for both</small></span></label></fieldset>
     <p id="warn" class="soft" hidden>This replaces the game you are playing.</p>
-    <button class="main">Start</button>
+    <button class="main" autofocus>Start</button>
     <button type="button" id="learn">Learn it in five rolls</button>
     <button type="button" id="rules2" class="quiet">Read the full rules</button>
   </form>
@@ -157,7 +182,7 @@ body.calm #bay::before,body.calm #bay .sky,body.calm #bay .shore{transition:none
 <dialog id="over" aria-labelledby="ot">
   <div class="top"><h2 id="ot"></h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <p id="overSay"></p><ol id="places"></ol>
-  <div class="pair"><button id="again" class="main">Play again</button><button id="change">Change game</button></div>
+  <div class="pair"><button id="again" class="main" autofocus>Play again</button><button id="change">Change game</button></div>
 </dialog>
 <dialog id="bay" aria-label="Beacon Bay"><div class="sky"><span><small>YOU FOUND</small><h2>Beacon Bay</h2></span></div><div class="shore"><span>Drag to orbit · Scroll to zoom</span><span><button id="bayPlay"></button> <button id="bayExit">Return to Rumblepip</button></span></div></dialog>
 <dialog id="rules" aria-labelledby="rt">
