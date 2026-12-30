@@ -4,7 +4,7 @@ A friendly tabletop scrap with tipping dice, in one HTML file.
 
 **[Play Rumblepip](https://dpcrawford.github.io/rumblepip/)**
 
-The number on top of a die is its strength, and the number hidden underneath is its speed, so a 6 is strong but slow and a 1 is weak but quick. Shake the cup, throw your six dice, line them up, then tip them across the board. Every tip changes the number. Knock rival dice off, and bring 7 pips home to win. Play one of four computer rivals or a friend on the same device. New to it? Choose "Learn it in five rolls", or read the [illustrated rules](https://dpcrawford.github.io/rumblepip/#rules), which you can print with a paper board to play with real dice. To play offline, download `index.html` and open it in a modern browser.
+The number on top of a die is its strength, and the number hidden underneath is its speed, so a 6 is strong but slow and a 1 is weak but quick. Shake the cup, throw your six dice, line them up, then tip them across the board. Every tip changes the number. Knock rival dice off, and bring 7 pips home to win. Play one of five computer rivals or a friend on the same device. New to it? Choose "Learn it in five rolls", or read the [illustrated rules](https://dpcrawford.github.io/rumblepip/#rules), which you can print with a paper board to play with real dice. To play offline, download `index.html` and open it in a modern browser.
 
 ## Credits
 
