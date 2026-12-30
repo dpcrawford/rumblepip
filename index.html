@@ -640,12 +640,14 @@ function mcts(iters,c=.8,len=60){return(g,s,r)=>{const mk=(m,t)=>({m,t:0,by:t,n:
   while(st.length){const[m,u]=st.pop();g.undo(s,m,u);}
   for(const y of path){y.n++;y.w+=res*y.by;}}
  let b=top.k[0];for(const k of top.k)if(k.n>b.n)b=k;return b.m;};}
-// the four rivals, weakest first; each beats the one before it in 75 to 90 games of a hundred
-const OPPONENTS=[{name:'Thistle',about:'Always in a hurry',style:'racer',nodes:300,noise:60},{name:'Barley',about:'Loves a scrap',style:'attacker',nodes:1500,noise:25},{name:'Tansy',about:'Guards the doorstep',style:'guard',nodes:6000,noise:10},{name:'Fennimore',about:'Thinks before every tip',style:'balanced',nodes:24000,noise:4}];
+// the rivals; each beats the one before it in 75 to 90 games of a hundred
+const OPPONENTS=[{name:'Thistle',about:'Always in a hurry',style:'racer',nodes:300,noise:60},{name:'Barley',about:'Loves a scrap',style:'attacker',nodes:1500,noise:25},{name:'Tansy',about:'Guards the doorstep',style:'guard',nodes:6000,noise:10},{name:'Fennimore',about:'Thinks before every tip',style:'balanced',nodes:24000,noise:4},{name:'Clover',about:'Takes it as it comes',style:'balanced',nodes:600,noise:40}];
+// Clover came later and stays last in the list, because saved games remember a rival by number. This is the order to show them in.
+const LADDER=[0,4,1,2,3];
 const character=c=>thinker(c.nodes,c.style,c.noise);
 // how a computer player sets out the numbers it threw: six orientations, left to right as it sees them
 function arrange(g,tops,r){const p=[...tops];for(let i=5;i>0;i--){const j=r()*(i+1)|0;[p[i],p[j]]=[p[j],p[i]];}return g.lineUp(r,p);}
-return{arrange,search,evaluator,random,greedy,thinker,mcts,OPPONENTS,character,STYLES,BALANCED,WIN};});
+return{arrange,search,evaluator,random,greedy,thinker,mcts,OPPONENTS,LADDER,character,STYLES,BALANCED,WIN};});
 </script>
 <script>// Core: how the dice tip, tumble and are thrown. No drawing in here, so the tests run exactly what the game runs.
 // Units are centimetres. The board is y = 0, its middle is 0,0, and +z is towards the player at the bottom.
@@ -1421,7 +1423,7 @@ function frame(now) {
 
 // ---------- dialogs and settings ----------
 const form = $('#setup form'), pick = n => form.elements[n].value
-$('#foes').append(...AI.OPPONENTS.map((c, i) => { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="foe" value="${i}"${i ? '' : ' checked'}><span>${c.name}<small>${c.about}</small></span>`; return l }))
+$('#foes').append(...AI.LADDER.map(i => { const c = AI.OPPONENTS[i], l = document.createElement('label'); l.innerHTML = `<input type="radio" name="foe" value="${i}"${i ? '' : ' checked'}><span>${c.name}<small>${c.about}</small></span>`; return l }))
 $('#names').replaceChildren(...[0, 1].map(i => { const e = document.createElement('input'); e.maxLength = 12; e.placeholder = 'Player ' + (i + 1); e.setAttribute('aria-label', 'Name of player ' + (i + 1)); e.style.setProperty('--c', looks.SEAT[i]); e.value = String(store.get('names', [])?.[i] || '').slice(0, 12); e.autocomplete = 'off'; return e }))
 function fields() { const k = pick('kind'); $$('#setup [data-for]').forEach(e => { e.hidden = e.dataset.for !== k }); $('#warn').hidden = !(game && !lesson && phase !== 'over' && game.moves.length) }
 form.addEventListener('change', fields)
@@ -1436,7 +1438,7 @@ $('#openRules').onclick = $('#rules2').onclick = $('#rules3').onclick = openRule
 $('#newGame').onclick = openSetup; $('#change').onclick = () => { $('#over').close(); openSetup() }
 $('#again').onclick = () => { $('#over').close(); document.activeElement?.blur(); const o = lastGame(); o ? begin({ ...o, first: 1 - o.first }) : openSetup() } // on the small board, take turns at going first
 $('#mute').onclick = e => { sound.start(); sound.on = !sound.on; store.set('sound', sound.on); $('#mute').setAttribute('aria-pressed', sound.on); if (e.detail) $('#mute').blur() }; $('#mute').setAttribute('aria-pressed', sound.on)
-$('#openHelp').onclick = () => { letGo(); const r = plain('records'), rows = []; for (const c of AI.OPPONENTS) for (const [n, t] of [[8, ''], [6, ', paper grid']]) for (const h of ['', '-help']) { const q = r[`${c.name}-${n}${h}`]; if (q && Number.isFinite(q.won) && Number.isFinite(q.lost)) rows.push([c.name + t + (h ? ', with help' : ''), `Won ${q.won}, lost ${q.lost}`]) } if (!rows.length) rows.push(['Games', 'None finished yet']); $('#records').replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d] })); $('#help').showModal() }
+$('#openHelp').onclick = () => { letGo(); const r = plain('records'), rows = []; for (const c of AI.LADDER.map(i => AI.OPPONENTS[i])) for (const [n, t] of [[8, ''], [6, ', paper grid']]) for (const h of ['', '-help']) { const q = r[`${c.name}-${n}${h}`]; if (q && Number.isFinite(q.won) && Number.isFinite(q.lost)) rows.push([c.name + t + (h ? ', with help' : ''), `Won ${q.won}, lost ${q.lost}`]) } if (!rows.length) rows.push(['Games', 'None finished yet']); $('#records').replaceChildren(...rows.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d] })); $('#help').showModal() }
 $('#lite').checked = lite; $('#lite').onchange = e => { lite = e.target.checked; sharp = 1; store.set('lite', lite); layout() }; $('#calm').checked = calm; $('#calm').onchange = e => { calm = e.target.checked; document.body.classList.toggle('calm', calm); store.set('calm', calm) }
 $$('dialog:not(#bay)').forEach(d => { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close() }); d.addEventListener('close', () => { dirty = 9; if (!game) setTimeout(() => { if (!game && !$('dialog[open]')) begin({ mode: 'cpu', foe: 0, size: 8, names: ['You', AI.OPPONENTS[0].name], first: 0 }) }) }) })
 document.addEventListener('visibilitychange', () => { sound.sleep(document.hidden); if (document.hidden) letGo(); then = performance.now(); dirty = 9 })
